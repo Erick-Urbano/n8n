@@ -1,0 +1,410 @@
+{
+  "name": "Análisis Semanal ISO 38500 PETI",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "d39a8e68-1541-4607-97d1-efe18b94d476",
+      "name": "Lunes 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1AjVv3nCqdsdyvVKwvzsbclSQEINb2OQ2BGsI0D5mi1c",
+          "mode": "list",
+          "cachedResultName": "KPI_Semanales (1)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AjVv3nCqdsdyvVKwvzsbclSQEINb2OQ2BGsI0D5mi1c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 7150808,
+          "mode": "list",
+          "cachedResultName": "Valor_Semana",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AjVv3nCqdsdyvVKwvzsbclSQEINb2OQ2BGsI0D5mi1c/edit#gid=7150808"
+        },
+        "options": {}
+      },
+      "id": "a761ac88-1121-43e0-a944-48fb192b075b",
+      "name": "Leer KPI_Semanales",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        464,
+        208
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NSvNYMCV4t58pGj2",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "id": "6a7b7b61-440f-47b5-ba2a-59d243ce0fa4",
+      "name": "Combinar Tres Fuentes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        688,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "186r8E_NaKD3qiPvO5rkYASgM7Uikh5SKxg1-A0xCSo8",
+          "mode": "list",
+          "cachedResultName": "Portafolio_PETI (1)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/186r8E_NaKD3qiPvO5rkYASgM7Uikh5SKxg1-A0xCSo8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 847572341,
+          "mode": "list",
+          "cachedResultName": "Portafolio_PETI",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/186r8E_NaKD3qiPvO5rkYASgM7Uikh5SKxg1-A0xCSo8/edit#gid=847572341"
+        },
+        "options": {}
+      },
+      "id": "17ff4ceb-2429-4f84-bf1d-74b6e31a9c7d",
+      "name": "Leer Portafolio_PETI",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        464,
+        400
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NSvNYMCV4t58pGj2",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1VwPup1mujL0mf1XkxdBF7dU9LfB4UFwmdlFMADHFjFY",
+          "mode": "list",
+          "cachedResultName": "Incidentes_Semanal (1)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VwPup1mujL0mf1XkxdBF7dU9LfB4UFwmdlFMADHFjFY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2098059253,
+          "mode": "list",
+          "cachedResultName": "Incidentes_Semana",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VwPup1mujL0mf1XkxdBF7dU9LfB4UFwmdlFMADHFjFY/edit#gid=2098059253"
+        },
+        "options": {}
+      },
+      "id": "b2b32ad0-3845-43ea-9554-43f9d8c206ff",
+      "name": "Leer Incidentes_Semanal",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        464,
+        592
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NSvNYMCV4t58pGj2",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst kpis = items.filter(i => {\n  const vals = Object.values(i.json);\n  return vals.some(v => String(v).startsWith('KPI-'));\n});\n\nconst portafolio = items.filter(i => {\n  const vals = Object.values(i.json);\n  return vals.some(v => String(v).match(/^[A-Z]{1,2}-\\d{2}$/));\n});\n\nconst incidentes = items.filter(i => {\n  const vals = Object.values(i.json);\n  return vals.some(v => String(v).startsWith('INC-'));\n});\n\nconst now = new Date();\nconst weekNumber = Math.ceil((now - new Date(now.getFullYear(), 0, 1)) / (7 * 24 * 60 * 60 * 1000));\nconst monday = new Date(now);\nmonday.setDate(now.getDate() - now.getDay() + 1);\n\nreturn [{ json: {\n  semana: `Semana ${weekNumber} – ${monday.toISOString().split('T')[0]}`,\n  kpis: kpis.map(k => k.json),\n  portafolio: portafolio.map(p => p.json),\n  incidentes: incidentes.map(i => i.json)\n}}];"
+      },
+      "id": "8101878f-fb89-4b1f-8bcb-4a0de95f450a",
+      "name": "Preparar Datos para Análisis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpBearerAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Eres un asistente experto en Gobierno de TI bajo el marco ISO 38500. Analiza los datos y responde ÚNICAMENTE con JSON sin texto adicional ni markdown: {\\\"semana\\\":\\\"Semana XX\\\",\\\"hallazgos\\\":true,\\\"resumen_ejecutivo\\\":\\\"...\\\",\\\"kpis\\\":{\\\"total_medidos\\\":0,\\\"en_riesgo\\\":[],\\\"perspectiva_critica\\\":\\\"\\\"},\\\"portafolio\\\":{\\\"finalizados\\\":0,\\\"en_ejecucion\\\":0,\\\"planificados\\\":0,\\\"rezagados\\\":[],\\\"capex_comprometido_M\\\":0,\\\"principio_iso38500_afectado\\\":\\\"\\\"},\\\"incidentes\\\":{\\\"alta_abiertos\\\":0,\\\"mttr_promedio_h\\\":0,\\\"area_mas_impactada\\\":\\\"\\\",\\\"flag_critico\\\":false},\\\"accion_recomendada\\\":\\\"\\\"}\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": {{ JSON.stringify('Analiza estos datos: ' + JSON.stringify($input.all().map(i => i.json))) }}\n    }\n  ],\n  \"temperature\": 0.3\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1184,
+        400
+      ],
+      "id": "66e517d4-8cca-49ad-9954-fc64129ce77f",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "PypURo6ljdTI5gvJ",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.choices[0].message.content;\nconst clean = raw.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\nconst respuesta = JSON.parse(clean);\nreturn [{ json: respuesta }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        400
+      ],
+      "id": "85b8419a-fb28-4aba-8b71-31022d60b4ad",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ae7b3c66-e803-492d-a45b-990858398fe9",
+              "leftValue": "={{ $json.hallazgos }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1200,
+        608
+      ],
+      "id": "50303b6a-9814-4a05-86a7-2723d86e089f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "erickurban89@gmail.com",
+        "subject": "=Alerta Gobierno TI – {{ $json.semana }}",
+        "message": "==<h2>Reporte Semanal Gobierno TI – {{ $json.semana }}</h2>\n\n<h3>Resumen Ejecutivo</h3>\n<p>{{ $json.resumen_ejecutivo }}</p>\n\n<h3>KPIs</h3>\n<p><b>Total medidos:</b> {{ $json.kpis.total_medidos }}</p>\n<p><b>En riesgo:</b> {{ $json.kpis.en_riesgo.join(', ') }}</p>\n<p><b>Perspectiva crítica:</b> {{ $json.kpis.perspectiva_critica }}</p>\n\n<h3>Portafolio PETI</h3>\n<p><b>Finalizados:</b> {{ $json.portafolio.finalizados }} | <b>En ejecución:</b> {{ $json.portafolio.en_ejecucion }} | <b>Planificados:</b> {{ $json.portafolio.planificados }}</p>\n<p><b>Proyectos rezagados:</b> {{ $json.portafolio.rezagados.join(', ') }}</p>\n<p><b>Principio ISO 38500 afectado:</b> {{ $json.portafolio.principio_iso38500_afectado }}</p>\n\n<h3>Incidentes</h3>\n<p><b>Alta prioridad abiertos:</b> {{ $json.incidentes.alta_abiertos }}</p>\n<p><b>MTTR promedio:</b> {{ $json.incidentes.mttr_promedio_h }} horas</p>\n<p><b>Área más impactada:</b> {{ $json.incidentes.area_mas_impactada }}</p>\n\n<h3>Acción Recomendada</h3>\n<p>{{ $json.accion_recomendada }}</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1536,
+        624
+      ],
+      "id": "8031a0bb-a33c-4c1c-a958-25d0e522a892",
+      "name": "Send a message",
+      "webhookId": "f97fc186-0795-4721-a032-4aeb79c263d0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "jxUOb3U3YLAzkvJN",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "erickurban89@gmail.com",
+        "subject": "=Sin novedades – {{ $json.semana }}",
+        "message": "={{ $json.resumen_ejecutivo }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1456,
+        832
+      ],
+      "id": "81f874d0-31e2-4d8b-940b-e43d7cbe26ef",
+      "name": "Send a message1",
+      "webhookId": "e97ca511-8be4-4917-b083-41919fcadc2a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "jxUOb3U3YLAzkvJN",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Lunes 07:00": {
+      "main": [
+        [
+          {
+            "node": "Leer KPI_Semanales",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Leer Portafolio_PETI",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Leer Incidentes_Semanal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer KPI_Semanales": {
+      "main": [
+        [
+          {
+            "node": "Combinar Tres Fuentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combinar Tres Fuentes": {
+      "main": [
+        [
+          {
+            "node": "Preparar Datos para Análisis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Portafolio_PETI": {
+      "main": [
+        [
+          {
+            "node": "Combinar Tres Fuentes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Leer Incidentes_Semanal": {
+      "main": [
+        [
+          {
+            "node": "Combinar Tres Fuentes",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Preparar Datos para Análisis": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "747a2780-91e8-4419-98dd-5b241f559b96",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0f39d486a24bc82d39e9f446d4f157d7d32813241022c2fe9288086a925d1cdd"
+  },
+  "id": "U7cxBf5itkQD3rgh",
+  "tags": []
+}
